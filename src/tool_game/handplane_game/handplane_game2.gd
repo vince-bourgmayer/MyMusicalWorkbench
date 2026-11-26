@@ -8,10 +8,9 @@ class_name HandPlaneGame2
 
 @onready var _jackplane = $JackPlane
 @onready var _woodRenderer := $WoodRenderer
-@onready var _collision_box := $CollisionBox
 @onready var _collision_shape := $WoodRenderer/CollisionBox/CollisionShape
 
-enum gameState { PLACE, PLANE, RESTART}
+enum gameState { PLACE, PLANE}
 
 var _plane_placer: PlanePlacer
 var _plane_operation : PlaneOperation
@@ -73,7 +72,6 @@ func _enter_state(new_state: int) -> void:
 		gameState.PLANE:
 			var start_position = _plane_placer.get_start_position()
 			_plane_operation = PlaneOperation.new(start_position)
-			pass
 		_: pass
 		
 func _get_start_line() -> Segment:
@@ -84,7 +82,7 @@ func _get_start_line() -> Segment:
 	return result
 
 func _get_final_state() -> int:
-	return gameState.RESTART
+	return gameState.PLANE
 	
 func _on_game_cancelled() -> void:
 	cancel_game("Do you want to stop planing ?", "Press A to validate")
@@ -115,6 +113,8 @@ func _on_triggers_pressure_changed(right_trigger_pressure: float, left_trigger_p
 			_jackplane.push(false)
 
 func _on_stroke_finished() -> void:
+	_jackplane.update_relative_speed(0.0, 0.0)
+	_jackplane.push(false)
 	_change_state(gameState.PLACE)
 	
 func _on_stroke_started() -> void:
