@@ -20,8 +20,12 @@ func _local_point_to_pixel_point(point: Vector2) -> Vector2i:
 		int(point.y + _origin_size.y * 0.5)
 	)
 
-func draw_line(from: Vector2, to: Vector2, diameter: int, toolEffect: Callable) -> bool:
+func draw_line(from: Vector2, to: Vector2, brush: Vector2i, toolEffect: Callable) -> bool:
 	var steps = int(from.distance_to(to)) + 1
+	
+	@warning_ignore("integer_division")
+	var half_brush = brush/2
+	
 	if steps <= 0:
 		return false
 
@@ -33,8 +37,7 @@ func draw_line(from: Vector2, to: Vector2, diameter: int, toolEffect: Callable) 
 		pix.x = clamp(pix.x, 0, _origin_size.x - 1)
 		pix.y = clamp(pix.y, 0, _origin_size.y - 1)
 		
-		@warning_ignore("integer_division")
-		_apply_rect_brush(pix, diameter/2, diameter/2, toolEffect)
+		_apply_rect_brush(pix, half_brush.x, half_brush.y, toolEffect)
 	return true
 
 func _apply_rect_brush(center: Vector2i, half_w: int, half_h: int, toolEffect: Callable) -> void:

@@ -6,7 +6,7 @@
 extends WoodOperation
 class_name PencilOperation
 
-var _pencil_diameter: int
+var _pencil_diameter: Vector2i
 var _from: Vector2
 var _to: Vector2
 var _toolEffect = func (_old_pixel_color: Color) -> Color:
@@ -15,7 +15,7 @@ var _toolEffect = func (_old_pixel_color: Color) -> Color:
 func _init(from: Vector2, to: Vector2, diameter: int):
 	_from = from
 	_to = to
-	_pencil_diameter = diameter
+	_pencil_diameter = Vector2i(diameter, diameter)
 
 func apply_to_surface(current: WoodSurface) -> bool:
 	if _from == _to:

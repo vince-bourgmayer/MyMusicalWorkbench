@@ -9,6 +9,7 @@ class_name JackPlane
 signal nose_area_exited
 signal back_area_exited
 signal blade_area_entered
+signal planing(from: Vector2, to: Vector2)
 
 @onready var visual = $Visual
 @onready var shaving = $Visual/Shaving
@@ -29,11 +30,13 @@ func _process(delta: float) -> void:
 			rotation = lerp_angle(rotation, _rotation_input.angle(), rotation_speed * delta)
 		
 	if _is_pushing:
+		var previous_global_position := global_position
 		var final_speed = _relative_speed * max_speed
 
 		position -= transform.x * delta * final_speed # -= because I forced visual rotation to -90°
 		if _is_stroking:
-			shaving.update(delta, _relative_speed)		
+			shaving.update(delta, _relative_speed)
+			planing.emit(previous_global_position, global_position)
 
 func push(value: bool) -> void:
 	_is_pushing = value
