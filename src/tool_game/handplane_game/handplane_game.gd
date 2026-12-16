@@ -4,7 +4,7 @@
 # License: MIT
 # -----------------------------------------------------------------------------
 extends ToolGame
-class_name HandPlaneGame2
+class_name HandPlaneGame
 
 @onready var _jackplane = $JackPlane
 @onready var _woodRenderer := $WoodRenderer
