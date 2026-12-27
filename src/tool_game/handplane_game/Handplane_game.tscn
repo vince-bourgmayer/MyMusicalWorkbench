@@ -26,6 +26,7 @@ script = ExtResource("3_wq3se")
 metadata/_custom_type_script = "uid://c0hcrbb3ndxee"
 
 [node name="CollisionBox" type="Area2D" parent="WoodRenderer" index="0"]
+position = Vector2(1, 0)
 
 [node name="CollisionShape" type="CollisionPolygon2D" parent="WoodRenderer/CollisionBox" index="0"]
 

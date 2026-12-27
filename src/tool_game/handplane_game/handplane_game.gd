@@ -6,6 +6,8 @@
 extends ToolGame
 class_name HandPlaneGame
 
+const RIGHT_STICK_THRESHOLD := 0.5
+
 @onready var _jackplane = $JackPlane
 @onready var _woodRenderer := $WoodRenderer
 @onready var _collision_shape := $WoodRenderer/CollisionBox/CollisionShape
@@ -61,7 +63,6 @@ func _exit_state(state: int) -> void:
 			_plane_operation = null
 		_: pass
 
-	
 func _enter_state(new_state: int) -> void:
 	match new_state:
 		gameState.PLACE:
@@ -91,8 +92,16 @@ func _on_left_stick_direction_changed(direction: Vector2) -> void:
 		_jackplane.set_rotation_input(direction)
 	
 func _on_right_stick_direction_changed(direction: Vector2) -> void:
-	if _current_state == gameState.PLACE:
-		_plane_placer.set_direction(int(direction.x))
+	if _current_state != gameState.PLACE:
+		return
+		
+	var direction_x := 0
+	if direction.x > RIGHT_STICK_THRESHOLD:
+		direction_x = 1
+	if direction.x < -RIGHT_STICK_THRESHOLD:
+		direction_x = -1
+		
+	_plane_placer.set_direction(direction_x)
 
 func _on_triggers_pressure_changed(right_trigger_pressure: float, left_trigger_pressure: float) -> void:
 	if _current_state == gameState.PLANE:

@@ -7,6 +7,7 @@ extends ToolGame
 class_name HandsawGame
 
 enum gameState { START_POINT, END_POINT, SAW_ACTION }
+const RIGHT_STICK_THRESHOLD := 0.5
 
 @onready var _handsaw : Handsaw = $Handsaw
 @onready var _cutLine := $VisualMarkers/CutLines
@@ -46,13 +47,11 @@ func _exit_tree() -> void:
 func _on_right_stick_direction_changed(direction: Vector2) -> void:
 	if not _current_state == gameState.SAW_ACTION:
 		return
-	match direction :
-		Vector2.RIGHT:
-			_handsaw.push()
-		Vector2.LEFT:
-			_handsaw.pull()
-		_:
-			pass
+	if direction.x > RIGHT_STICK_THRESHOLD:
+		_handsaw.push()
+	elif direction.x < -RIGHT_STICK_THRESHOLD:
+		_handsaw.pull()
+
 
 func _on_left_stick_direction_changed(direction: Vector2) -> void:
 	match _current_state:
