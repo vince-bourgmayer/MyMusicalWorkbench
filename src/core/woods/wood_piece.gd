@@ -23,6 +23,8 @@ func _init(specy: String, size: Vector2):
 	_thickness = WoodThickness.new(_origin_size)
 	_surfaceStates = WoodSurface.new(_origin_size)
 	_geometry = WoodGeometry.new(_origin_size)
+	var marks := WoodTextureGenerator.generate_bandsaw_marks(Vector2i(_origin_size))
+	get_surface_data().copy_from(marks)
 
 func apply(woodOperation: WoodOperation):
 	if woodOperation.apply_to_geometry(_geometry):
@@ -39,6 +41,6 @@ func get_surface_data() -> Image:
 
 func get_thickness_data() -> Image:
 	return _thickness.get_data().get_image()
-	
+
 func get_geometry_polygon() -> PackedVector2Array:
 	return _geometry.get_points()
