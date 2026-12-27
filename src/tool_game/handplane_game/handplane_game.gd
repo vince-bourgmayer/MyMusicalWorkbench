@@ -28,7 +28,6 @@ func _ready() -> void:
 	_woodRenderer.bind(_woodPiece)
 	
 	_collision_shape.polygon = _woodPiece.get_geometry_polygon()
-	_collision_shape.transform = _woodRenderer.transform
 
 	var startLine = _get_start_line()
 	_plane_placer = PlanePlacer.new(startLine)
@@ -38,7 +37,6 @@ func _ready() -> void:
 	_directionalInputReader.left_stick_direction_changed.connect(_on_left_stick_direction_changed)
 
 	_jackplane.back_area_exited.connect(_on_stroke_finished)
-#	_jackplane.blade_area_entered.connect(_on_stroke_started)
 	_jackplane.planing.connect(_on_jackplane_planing)
 	_start_state(gameState.PLACE)
 	
@@ -47,7 +45,6 @@ func _exit_tree():
 	_directionalInputReader.left_stick_direction_changed.disconnect(_on_left_stick_direction_changed)
 	_triggerInputReader.triggers_pressure_changed.disconnect(_on_triggers_pressure_changed)
 	_jackplane.back_area_exited.disconnect(_on_stroke_finished)
-#	_jackplane.blade_area_entered.disconnect(_on_stroke_started)
 	_jackplane.planing.disconnect(_on_jackplane_planing)
 	_jackplane.queue_free()
 	_woodRenderer.queue_free()
@@ -69,9 +66,6 @@ func _enter_state(new_state: int) -> void:
 	match new_state:
 		gameState.PLACE:
 			_set_plane_on_start_line(_plane_placer.get_start_position())
-		#gameState.PLANE:
-			#var start_position = _plane_placer.get_start_position()
-#			_plane_operation = PlaneOperation.new(start_position)
 		_: pass
 		
 func _get_start_line() -> Segment:
@@ -116,9 +110,6 @@ func _on_stroke_finished() -> void:
 	_jackplane.update_relative_speed(0.0, 0.0)
 	_jackplane.push(false)
 	_change_state(gameState.PLACE)
-	
-#func _on_stroke_started() -> void:
-#	pass
 
 func _on_jackplane_planing(global_from: Vector2, global_to: Vector2) -> void:
 	var local_from = _woodRenderer.to_local(global_from)

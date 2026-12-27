@@ -9,6 +9,8 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bb2nv"]
 shader = ExtResource("4_wese8")
+shader_parameter/recess_darkening = 0.12
+shader_parameter/bandsaw_relief_light_strength = 0.8
 shader_parameter/overlay_intensity = 1.0
 shader_parameter/line_color = Color(0.2, 0.2, 0.2, 1)
 
@@ -24,8 +26,6 @@ script = ExtResource("3_wq3se")
 metadata/_custom_type_script = "uid://c0hcrbb3ndxee"
 
 [node name="CollisionBox" type="Area2D" parent="WoodRenderer" index="0"]
-position = Vector2(400, -343.99997)
-rotation = 1.5707964
 
 [node name="CollisionShape" type="CollisionPolygon2D" parent="WoodRenderer/CollisionBox" index="0"]
 
