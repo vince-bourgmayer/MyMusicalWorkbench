@@ -6,23 +6,27 @@
 extends WoodOperation
 class_name PlaneOperation
 
-const PLANE_BRUSH : Vector2i = Vector2i(17, 3)
+const BLADE_WIDTH := 34 #TODO: in future, this may depends of the plane
+const CUT_PER_PRESSURE := 0.12  #TODO: in future, this may depends of the plane's settings
 
 var _from: Vector2
 var _to: Vector2
 var _pressure := 0.0
 
 func apply_to_surface(current: WoodSurface) -> bool:
-	if _from == _to:
+	if _from == _to or _pressure == 0.0:
 		return false
-	return true
-	
-	var surface_effect := func(_old_pixel_color: Color) -> Color:
-		return _old_pixel_color
-	
-	return current.get_data().draw_line(_from, _to, PLANE_BRUSH, surface_effect)
 
-func apply_to_thickness(current: WoodThickness) -> bool:
+	var stroke_depth := maxf(_pressure * CUT_PER_PRESSURE, 1.0 / 255.0)
+
+	var surface_effect := func(old_pixel_color: Color) -> Color:
+		old_pixel_color.r = maxf(old_pixel_color.r - stroke_depth, 0.0)
+		old_pixel_color.g = 0.0
+		return old_pixel_color
+
+	return current.get_data().draw_plane_stroke(_from, _to, BLADE_WIDTH, surface_effect)
+
+func apply_to_thickness(_current: WoodThickness) -> bool:
 	if _from == _to:
 		return false
 	return true
