@@ -14,6 +14,12 @@ func _change_state(new_state: int) -> void:
 	_exit_state(_current_state)
 	_current_state = new_state
 	_enter_state(new_state)
+
+# let the game enter in the initial state
+func _start_state(initial_state: int) -> void:
+	assert( initial_state >= 0 or initial_state < _get_final_state(),"Invalid initial state: %d" % initial_state)
+	_current_state = initial_state
+	_enter_state(_current_state)
 	
 func _exit_state(state: int) -> void:
 	pass # Overide in child
@@ -25,7 +31,6 @@ func _get_final_state() -> int:
 	return 0 # Overide in child.  Must return the highest game_state's value
 	
 func _on_accept_pressed() -> void:
-
 	var next_step = _current_state + 1
 	if next_step <= _get_final_state():
 		_change_state(next_step)

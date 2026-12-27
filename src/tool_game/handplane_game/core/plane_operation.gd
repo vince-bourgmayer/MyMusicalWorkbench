@@ -3,37 +3,38 @@
 # Copyright (c) 2026 Vincent Bourgmayer
 # License: MIT
 # -----------------------------------------------------------------------------
-extends RefCounted
+extends WoodOperation
 class_name PlaneOperation
 
-var start_edge: Segment
+const BLADE_WIDTH := 34 #TODO: in future, this may depends of the plane
+const CUT_PER_PRESSURE := 0.12  #TODO: in future, this may depends of the plane's settings
 
-var MOVEMENT_SPEED = 250
-var relative_position := 0.0 # used for lerp, it's the position on the current segment
-var direction = 0 # -1 backward, 0 idle, +1 forward
+var _from: Vector2
+var _to: Vector2
+var _pressure := 0.0
 
-func set_start_edge(edge: Segment) -> void:
-	start_edge = edge
-	
-func set_direction(p_direction: int) -> void:
-	direction = clamp(p_direction, -1, 1)
+func apply_to_surface(current: WoodSurface) -> bool:
+	if _from == _to or _pressure == 0.0:
+		return false
 
-func get_start_position() -> Vector2:
-	if start_edge == null:
-		return Vector2.ZERO
-	else:
-		var clamped_relative_position = _clamp_lerp_value(relative_position)
-		return start_edge.start.lerp(start_edge.end, clamped_relative_position)
+	var stroke_depth := maxf(_pressure * CUT_PER_PRESSURE, 1.0 / 255.0)
 
-func update_start_position(delta: float) -> Vector2:
-	if start_edge != null:
-		var edge_length = start_edge.get_length()
-		if edge_length > 0:
-			var distance_per_frame = (MOVEMENT_SPEED * delta) / edge_length
-			var adjustment = direction * distance_per_frame
-			relative_position = _clamp_lerp_value(relative_position + adjustment) # double clamp assumed as defensive
+	var surface_effect := func(old_pixel_color: Color) -> Color:
+		old_pixel_color.r = maxf(old_pixel_color.r - stroke_depth, 0.0)
+		old_pixel_color.g = 0.0
+		return old_pixel_color
 
-	return get_start_position()
+	return current.get_data().draw_plane_stroke(_from, _to, BLADE_WIDTH, surface_effect)
 
-func _clamp_lerp_value(value: float) -> float:
-	return clamp(value, 0.0, 1.0)
+func apply_to_thickness(_current: WoodThickness) -> bool:
+	if _from == _to:
+		return false
+	return true
+
+func _init(from: Vector2, to: Vector2, pressure: float) -> void:
+	if from == null or to == null:
+		#TODO throw an error
+		pass
+	_from = from
+	_to = to
+	_pressure = pressure

@@ -1,93 +1,56 @@
 # -----------------------------------------------------------------------------
-# cut_lines.gd
+# cut_lines2.gd
 # Copyright (c) 2026 Vincent Bourgmayer
 # License: MIT
 # -----------------------------------------------------------------------------
 extends Node2D
 class_name CutLines
 
-var startMarker : CutMarker
-var endMarker : CutMarker
-var current_cutLine: Line2D
-var wood_edges : Array[Segment]
+var _startMarker : CutMarker
+var _endMarker : CutMarker
+var _visual_line: Line2D
 
 func _ready() -> void:
-	startMarker = CutMarker.new()
-	endMarker = CutMarker.new(Color.BLUE)
+	_startMarker = CutMarker.new()
+	_endMarker = CutMarker.new(Color.BLUE)
 	
-	current_cutLine = Line2D.new()
-	current_cutLine.width = 3
-	current_cutLine.default_color = Color.RED
-	current_cutLine.add_point(startMarker.position)
-	current_cutLine.add_point(endMarker.position)
+	_visual_line = Line2D.new()
+	_visual_line.width = 3
+	_visual_line.default_color = Color.RED
+	_visual_line.add_point(_startMarker.position)
+	_visual_line.add_point(_endMarker.position)
 	
-	add_child(startMarker)
-	add_child(endMarker)
-	add_child(current_cutLine)
+	add_child(_startMarker)
+	add_child(_endMarker)
+	add_child(_visual_line)
 
 func _process(_delta: float) -> void:
-	if endMarker.visible:
-		current_cutLine.set_point_position(0, startMarker.position)
-		current_cutLine.set_point_position(1, endMarker.position)
-		
-func _on_start_point_confirmed() -> void:
-	startMarker.split_current_segment()
-	wood_edges = startMarker.path_segments
-	endMarker.set_path(wood_edges.duplicate())
-	endMarker.current_segment_index = startMarker.current_segment_index
+	if _endMarker.visible and _startMarker.visible:
+		_visual_line.set_point_position(0, _startMarker.position)
+		_visual_line.set_point_position(1, _endMarker.position)
+		_visual_line.show()
+	else:
+		_visual_line.hide()
+
+func show_marker(is_first_marker: bool)->void:
+	var marker = _startMarker if is_first_marker else _endMarker
+	marker.show()
 	
-	endMarker.visible = true
-	current_cutLine.visible = true
+func hide_marker(is_first_marker: bool) -> void:
+	var marker = _startMarker if is_first_marker else _endMarker
+	marker.hide()
+
+func move_marker(is_first_marker : bool, direction: Vector2) -> void:
+	var marker = _startMarker if is_first_marker else _endMarker
+	marker.set_direction(direction.y)
 	
-func _on_end_point_confirmed() -> void:
-	endMarker.split_current_segment()
-	startMarker.visible = false
-	endMarker.visible = false
-	
-func _on_start_point_reverted() -> void:
-	endMarker.visible = false
-	startMarker.visible = true
-	current_cutLine.visible = false
+func on_wood_geometry_changed(new_shape: PackedVector2Array)-> void:
+	var segments = Segment.from_polygon(new_shape)
+	_startMarker.set_path(segments)
+	_endMarker.set_path(segments)
 
-func _on_cut_achieved() -> void:
-	var achieved_cut = get_cutline_copy()
-	self.add_child(achieved_cut)
+func get_cut_start_local_position() -> Vector2:
+	return _startMarker.position
 
-func handle_inputs_for_marker(event: InputEvent, is_start_marker: bool):
-	var marker = startMarker if is_start_marker else endMarker
-	
-	if event.is_action_pressed("ui_up"):
-		marker.set_direction(-1)
-	elif event.is_action_pressed("ui_down"):
-		marker.set_direction(1)
-	elif event.is_action_released("ui_up") || event.is_action_released("ui_down") || event.is_action_released("ui_cancel") || event.is_action_released("ui_accept"):
-		marker.set_direction(0)
-	
-func start_new_cut(p_wood_edges: Array[Segment]) -> void :
-	wood_edges = p_wood_edges
-	reset_markers()
-	current_cutLine.visible = false
-
-func reset_markers() -> void:
-	startMarker.set_direction(0)
-	startMarker.set_path(wood_edges)
-	startMarker.visible = true
-	endMarker.set_direction(0)
-	endMarker.visible = false	
-
-func get_cutline_angle() -> float:
-	return ((startMarker.position - endMarker.position).angle_to(Vector2(0,1)) +3.141593 )* -1
-
-func get_cutline_copy() -> Line2D:
-	var result = Line2D.new()
-	result.width = 3
-	result.default_color = Color.BLACK
-	result.add_point(startMarker.position)
-	result.add_point(endMarker.position)
-	return result
-
-func get_cut_start_position() -> Vector2:
-	return startMarker.global_position
-
-func get_cut_end_position() -> Vector2:
-	return endMarker.global_position
+func get_cut_end_local_position() -> Vector2:
+	return _endMarker.position

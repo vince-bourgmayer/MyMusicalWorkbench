@@ -6,9 +6,9 @@
 extends RefCounted
 class_name WoodPiece
 
-signal thickness_changed(thickness)
-signal geometry_changed(geometry)
-signal surface_changed(surface)
+signal thickness_changed(thickness: WoodThickness)
+signal geometry_changed(geometry: PackedVector2Array)
+signal surface_changed(surface: WoodSurface)
 
 var _thickness : WoodThickness
 var _geometry : WoodGeometry
@@ -23,10 +23,12 @@ func _init(specy: String, size: Vector2):
 	_thickness = WoodThickness.new(_origin_size)
 	_surfaceStates = WoodSurface.new(_origin_size)
 	_geometry = WoodGeometry.new(_origin_size)
+	var marks := WoodTextureGenerator.generate_bandsaw_marks(Vector2i(_origin_size))
+	get_surface_data().copy_from(marks)
 
 func apply(woodOperation: WoodOperation):
 	if woodOperation.apply_to_geometry(_geometry):
-		geometry_changed.emit(_geometry)
+		geometry_changed.emit(_geometry.get_points())
 
 	if woodOperation.apply_to_surface(_surfaceStates):
 		surface_changed.emit(_surfaceStates)
@@ -36,3 +38,9 @@ func apply(woodOperation: WoodOperation):
 
 func get_surface_data() -> Image:
 	return _surfaceStates.get_data().get_image()
+
+func get_thickness_data() -> Image:
+	return _thickness.get_data().get_image()
+
+func get_geometry_polygon() -> PackedVector2Array:
+	return _geometry.get_points()

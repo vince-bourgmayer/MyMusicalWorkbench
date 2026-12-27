@@ -6,10 +6,12 @@
 extends RefCounted
 class_name WoodSurface
 
-var _data : WoodImageData
+var _painter : WoodTexturePainter
 
 func _init(size: Vector2):
-	_data = WoodImageData.new(size, Image.FORMAT_L8)
+	# R channel is for raw wood data
+	# G channel is for pencil mark data
+	_painter = WoodTexturePainter.new(size, Image.FORMAT_RG8)
 
-func get_data():
-	return _data
+func get_data() -> WoodTexturePainter:
+	return _painter
